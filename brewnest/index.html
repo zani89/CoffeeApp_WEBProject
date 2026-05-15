@@ -1,0 +1,1185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brewnest — Craft Coffee, Your Way</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+/* ===== VARIABLES ===== */
+:root{
+  --brown-dark:#3b1f0c;
+  --brown-mid:#633806;
+  --brown-light:#854F0B;
+  --amber:#BA7517;
+  --amber-light:#FAEEDA;
+  --cream:#FAF6F0;
+  --cream-mid:#F2EBE0;
+  --text-dark:#1a1008;
+  --text-muted:#6b5c4e;
+}
+
+/* ===== BASE ===== */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;color:var(--text-dark);background:#fff}
+h1,h2,h3,h4,h5,h6{font-weight:600;letter-spacing:-0.3px}
+a{text-decoration:none}
+img{max-width:100%}
+
+/* ===== NAVBAR ===== */
+#mainNav{
+  background:rgba(59,31,12,0.97);
+  backdrop-filter:blur(8px);
+  padding:12px 0;
+  transition:all .3s;
+}
+#mainNav .navbar-brand{
+  color:var(--amber-light);
+  font-size:1.4rem;
+  font-weight:700;
+  letter-spacing:-0.5px;
+}
+#mainNav .navbar-brand:hover{color:#fff}
+#mainNav .nav-link{color:rgba(255,255,255,0.75);font-size:.88rem;padding:6px 12px;border-radius:6px;transition:all .2s}
+#mainNav .nav-link:hover,#mainNav .nav-link.active{color:#fff;background:rgba(255,255,255,0.1)}
+.navbar-toggler{border-color:rgba(255,255,255,0.3)}
+.navbar-toggler-icon{filter:invert(1)}
+
+/* ===== CART BUTTON ===== */
+.btn-cart{
+  background:var(--brown-mid);
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  padding:8px 16px;
+  font-size:.9rem;
+  position:relative;
+  transition:background .2s;
+}
+.btn-cart:hover{background:var(--brown-light);color:#fff}
+.cart-badge{
+  background:var(--amber);
+  color:#fff;
+  font-size:10px;
+  font-weight:700;
+  padding:2px 6px;
+  border-radius:20px;
+  margin-left:4px;
+}
+
+/* ===== CART SIDEBAR ===== */
+.cart-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0);
+  z-index:1040;
+  pointer-events:none;
+  transition:background .3s;
+}
+.cart-overlay.open{background:rgba(0,0,0,0.5);pointer-events:all}
+.cart-sidebar{
+  position:fixed;right:0;top:0;bottom:0;
+  width:380px;
+  background:#fff;
+  z-index:1050;
+  transform:translateX(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+  box-shadow:-4px 0 24px rgba(0,0,0,0.15);
+}
+.cart-sidebar.open{transform:translateX(0)}
+.cart-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px;
+  border-bottom:1px solid #eee;
+}
+.btn-close-cart{background:none;border:none;font-size:1.2rem;cursor:pointer;color:#666;padding:4px 8px;border-radius:6px}
+.btn-close-cart:hover{background:#f5f5f5;color:#000}
+.cart-body{flex:1;overflow-y:auto;padding:16px 20px}
+.cart-empty{text-align:center;padding:40px 0;color:#999}
+.cart-footer{padding:20px;border-top:1px solid #eee}
+.cart-item{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f5f5f5;gap:10px}
+.cart-item-info .item-name{font-weight:600;font-size:.9rem;margin-bottom:3px}
+.cart-item-info .item-detail{font-size:.78rem;color:var(--text-muted);line-height:1.4}
+.cart-item-right{text-align:right;flex-shrink:0}
+.cart-item-price{font-weight:700;color:var(--brown-mid);font-size:.9rem}
+.btn-remove{background:none;border:none;color:#ccc;cursor:pointer;font-size:.85rem;padding:2px 6px;margin-top:4px;border-radius:4px}
+.btn-remove:hover{background:#fee;color:#e33}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;font-size:1rem;font-weight:700;margin-bottom:14px}
+.total-price{color:var(--brown-mid);font-size:1.15rem}
+
+/* ===== BUTTONS ===== */
+.btn-primary-brown{
+  background:var(--brown-mid);
+  color:#fff;border:none;
+  padding:10px 24px;border-radius:8px;
+  font-weight:500;transition:all .2s;
+}
+.btn-primary-brown:hover{background:var(--brown-light);color:#fff;transform:translateY(-1px)}
+.btn-primary-brown:active{transform:translateY(0)}
+.btn-outline-brown{
+  background:transparent;
+  color:var(--brown-mid);
+  border:1.5px solid var(--brown-mid);
+  padding:9px 22px;border-radius:8px;font-weight:500;transition:all .2s;
+}
+.btn-outline-brown:hover{background:var(--brown-mid);color:#fff}
+
+/* ===== HERO ===== */
+.hero-section{
+  min-height:100vh;
+  background:linear-gradient(135deg,#1a0a04 0%,#3b1f0c 40%,#5c300f 70%,#2d150a 100%);
+  display:flex;align-items:center;
+  position:relative;overflow:hidden;
+}
+.hero-section::before{
+  content:'';
+  position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-content{position:relative;z-index:2;padding:80px 0}
+.hero-eyebrow{
+  font-size:.8rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--amber);font-weight:600;margin-bottom:16px;display:block;
+}
+.hero-title{font-size:clamp(2.2rem,5vw,4rem);font-weight:800;line-height:1.1;margin-bottom:20px;color:#fff}
+.hero-sub{font-size:1rem;color:rgba(255,255,255,0.7);max-width:500px;margin:0 auto 32px;line-height:1.7}
+.text-amber{color:var(--amber)!important}
+
+/* ===== SECTIONS ===== */
+.section-pad{padding:80px 0}
+.bg-cream{background:var(--cream)}
+.bg-dark-roast{background:var(--brown-dark)}
+.section-eyebrow{
+  font-size:.75rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--amber);font-weight:700;display:block;margin-bottom:10px;
+}
+.section-header h2{font-size:clamp(1.6rem,3vw,2.4rem);margin-bottom:10px}
+
+/* ===== COFFEE CARDS ===== */
+.coffee-card{
+  background:#fff;
+  border:1px solid rgba(0,0,0,0.08);
+  border-radius:16px;
+  overflow:hidden;
+  transition:all .25s;
+  height:100%;
+}
+.coffee-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(99,56,6,0.12)}
+.coffee-card-img{
+  height:180px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:4rem;
+  background:var(--cream);
+}
+.coffee-card-body{padding:16px}
+.coffee-tag{
+  font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;
+  background:var(--amber-light);color:var(--brown-mid);
+  display:inline-block;margin-bottom:10px;
+}
+.coffee-card-title{font-size:1rem;font-weight:700;margin-bottom:6px}
+.coffee-card-desc{font-size:.82rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px}
+.coffee-card-footer{display:flex;align-items:center;justify-content:space-between}
+.coffee-price{font-size:1.1rem;font-weight:800;color:var(--brown-mid)}
+.btn-add-sm{
+  background:var(--brown-mid);color:#fff;border:none;
+  padding:7px 14px;border-radius:8px;font-size:.8rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.btn-add-sm:hover{background:var(--brown-light)}
+.char-pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.char-pill{font-size:.7rem;padding:2px 8px;border-radius:20px;background:var(--cream-mid);color:var(--text-muted)}
+
+/* ===== MENU FILTERS ===== */
+.filter-btn{
+  padding:7px 18px;border:1.5px solid #ddd;border-radius:20px;
+  background:#fff;font-size:.85rem;cursor:pointer;transition:all .2s;color:var(--text-muted);
+}
+.filter-btn:hover,.filter-btn.active{
+  background:var(--brown-mid);color:#fff;border-color:var(--brown-mid);
+}
+
+/* ===== CUSTOMIZER ===== */
+.customizer-card{
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:20px;
+  padding:28px;
+}
+.custom-step{margin-bottom:24px}
+.step-label{font-size:.9rem;font-weight:600;color:#fff;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.step-num{
+  width:24px;height:24px;border-radius:50%;
+  background:var(--amber);color:#fff;
+  font-size:.75rem;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.pills-group{display:flex;flex-wrap:wrap;gap:8px}
+.pill-btn{
+  padding:7px 16px;border-radius:20px;
+  border:1.5px solid rgba(255,255,255,0.2);
+  background:transparent;color:rgba(255,255,255,0.75);
+  font-size:.82rem;cursor:pointer;transition:all .2s;
+  line-height:1.3;
+}
+.pill-btn:hover{border-color:rgba(255,255,255,0.5);color:#fff}
+.pill-btn.active{background:var(--amber);border-color:var(--amber);color:#fff}
+.size-pill{text-align:center;padding:10px 20px}
+.size-icon{font-size:1.2rem;font-weight:800}
+.custom-textarea{
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+  border-radius:10px;color:#fff;font-size:.85rem;resize:vertical;
+}
+.custom-textarea::placeholder{color:rgba(255,255,255,0.4)}
+.custom-textarea:focus{background:rgba(255,255,255,0.12);border-color:var(--amber);box-shadow:none;color:#fff}
+
+.summary-card{
+  background:#fff;border-radius:20px;padding:24px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.2);
+}
+.summary-cup-visual{font-size:3rem;text-align:center;padding:16px 0;letter-spacing:4px}
+.summary-lines{font-size:.85rem;color:var(--text-muted);margin-bottom:4px}
+.summary-line{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #f0ebe3}
+.summary-line:last-child{border:none}
+.summary-price{font-size:1.5rem;font-weight:800;color:var(--brown-mid)}
+
+/* ===== BEANS ===== */
+.bean-card{
+  background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;
+  padding:20px;height:100%;transition:all .25s;
+}
+.bean-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(99,56,6,0.1)}
+.bean-origin{font-size:.7rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.bean-name{font-size:1rem;font-weight:700;margin-bottom:6px}
+.bean-notes{font-size:.82rem;color:var(--text-muted);line-height:1.6;margin-bottom:12px}
+.bean-profile{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.profile-tag{font-size:.7rem;padding:2px 8px;border-radius:20px;background:var(--cream);color:var(--text-muted)}
+.roast-label{font-size:.7rem;color:var(--text-muted);margin-bottom:4px}
+.roast-bar{height:5px;background:#e8e0d5;border-radius:3px;margin-bottom:14px;overflow:hidden}
+.roast-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--amber-light),var(--brown-mid))}
+.bean-footer{display:flex;align-items:center;justify-content:space-between}
+.bean-price{font-size:1rem;font-weight:800;color:var(--brown-mid)}
+
+/* ===== BLENDS ===== */
+.blend-card{
+  background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;
+  padding:20px;height:100%;transition:all .25s;
+}
+.blend-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(99,56,6,0.1)}
+.blend-name{font-size:1rem;font-weight:700;margin-bottom:4px}
+.blend-ratio{font-size:.75rem;color:var(--amber);font-weight:600;margin-bottom:12px}
+.blend-bars{display:flex;gap:3px;height:8px;border-radius:4px;overflow:hidden;margin-bottom:12px}
+.blend-desc{font-size:.82rem;color:var(--text-muted);line-height:1.6;margin-bottom:14px}
+.blend-chars{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.blend-char{font-size:.7rem;padding:2px 8px;border-radius:20px;background:var(--cream);color:var(--text-muted)}
+
+/* ===== SUSTAINABILITY ===== */
+.sustain-card{
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:16px;padding:24px;
+  transition:all .25s;
+}
+.sustain-card:hover{background:rgba(255,255,255,0.1)}
+.sustain-icon{font-size:2rem;color:var(--amber);margin-bottom:12px}
+.sustain-card h6{color:#fff;font-weight:700;margin-bottom:8px}
+.sustain-card p{color:rgba(255,255,255,0.6);font-size:.85rem;line-height:1.6;margin:0}
+.impact-bar{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px}
+.impact-num{font-size:2rem;font-weight:800;color:var(--amber);margin-bottom:4px}
+.impact-label{font-size:.82rem;color:rgba(255,255,255,0.6)}
+
+/* ===== REVIEWS ===== */
+.review-card{
+  background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;
+  padding:20px;height:100%;
+}
+.review-stars{color:var(--amber);font-size:1rem;margin-bottom:10px}
+.review-text{font-size:.88rem;color:var(--text-muted);line-height:1.7;font-style:italic;margin-bottom:12px}
+.reviewer-name{font-size:.82rem;font-weight:700;color:var(--text-dark)}
+.reviewer-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--amber-light);color:var(--brown-mid);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.75rem;flex-shrink:0;
+}
+.review-form-card{
+  background:var(--cream);border-radius:16px;padding:28px;
+}
+.star-picker{font-size:1.4rem;cursor:pointer;color:#ddd}
+.star-picker i{transition:color .15s}
+.star-picker i.filled{color:var(--amber)}
+
+/* ===== CONTACT ===== */
+.contact-info-card{background:var(--cream);border-radius:16px;padding:28px}
+.contact-info-item{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.ci-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:600;margin-bottom:3px}
+.ci-val{font-size:.9rem;font-weight:600;color:var(--text-dark)}
+.map-placeholder{
+  background:var(--cream-mid);border-radius:12px;
+  border:1px dashed #c8b89a;
+  padding:24px;text-align:center;
+}
+.form-control{
+  border:1.5px solid #e0d5c8;border-radius:10px;font-size:.88rem;
+  transition:border-color .2s;background:#fff;
+}
+.form-control:focus{border-color:var(--brown-mid);box-shadow:0 0 0 3px rgba(99,56,6,0.1)}
+
+/* ===== FOOTER ===== */
+.footer{background:var(--brown-dark);padding:60px 0 0;color:rgba(255,255,255,0.75)}
+.footer-brand{font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:12px}
+.footer-tagline{font-size:.85rem;line-height:1.7;color:rgba(255,255,255,0.5);max-width:280px}
+.footer-heading{font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:14px}
+.footer-links{list-style:none;padding:0;margin:0}
+.footer-links li{margin-bottom:8px}
+.footer-links a{font-size:.88rem;color:rgba(255,255,255,0.55);transition:color .2s}
+.footer-links a:hover{color:#fff}
+.newsletter-group .form-control{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15);color:#fff;border-radius:8px 0 0 8px}
+.newsletter-group .form-control::placeholder{color:rgba(255,255,255,0.35)}
+.newsletter-group .form-control:focus{border-color:var(--amber);box-shadow:none}
+.newsletter-group .btn{border-radius:0 8px 8px 0}
+.social-links{display:flex;gap:12px}
+.social-links a{
+  width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.15);
+  color:rgba(255,255,255,0.55);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;font-size:1rem;
+}
+.social-links a:hover{background:var(--amber);border-color:var(--amber);color:#fff}
+.footer-hr{border-color:rgba(255,255,255,0.1);margin:40px 0 20px}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-bottom:28px;font-size:.82rem;color:rgba(255,255,255,0.45);flex-wrap:wrap;gap:8px}
+
+/* ===== TOAST ===== */
+#toastMsg{background:var(--brown-mid)}
+#toastMsg.toast-success{background:#2d7a3a}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .cart-sidebar{width:100%}
+  .section-pad{padding:56px 0}
+  .hero-content{padding:60px 0}
+  .contact-grid{grid-template-columns:1fr}
+  .custom-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand" href="#home">
+      <i class="bi bi-cup-hot-fill me-2"></i>Brewnest
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#menu">Menu</a></li>
+        <li class="nav-item"><a class="nav-link" href="#customize">Customize</a></li>
+        <li class="nav-item"><a class="nav-link" href="#beans">Coffee Beans</a></li>
+        <li class="nav-item"><a class="nav-link" href="#blends">Blends</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sustainability">Sustainability</a></li>
+        <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+      </ul>
+      <button class="btn btn-cart" id="cartToggle">
+        <i class="bi bi-bag2"></i> Cart
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h5 class="mb-0"><i class="bi bi-bag2 me-2"></i>Your Order</h5>
+    <button class="btn-close-cart" id="closeCart"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="cart-body">
+    <div class="cart-empty" id="cartEmpty">
+      <i class="bi bi-cup-hot fs-1 d-block mb-3"></i>
+      <p>Your cart is empty.<br><small>Pick something delicious!</small></p>
+    </div>
+    <div id="cartItems"></div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total-row">
+      <span>Total</span>
+      <span class="total-price" id="cartTotal">$0.00</span>
+    </div>
+    <button class="btn btn-primary-brown w-100 py-3" onclick="checkout()">
+      <i class="bi bi-arrow-right-circle me-2"></i>Proceed to Checkout
+    </button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="home" class="hero-section">
+  <div class="container hero-content text-center text-white">
+    <span class="hero-eyebrow">Craft coffee, your way</span>
+    <h1 class="hero-title">Wake up to something<br><span class="text-amber">exceptional</span></h1>
+    <p class="hero-sub">Single-origin beans, thoughtful blends, every cup crafted to your exact taste.<br>Ethical sourcing, zero compromise.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+      <a href="#menu" class="btn btn-primary-brown btn-lg px-5">Explore Menu</a>
+      <a href="#customize" class="btn btn-outline-light btn-lg px-5">Customize a Cup</a>
+    </div>
+    <div class="row g-4 mt-5 text-center justify-content-center">
+      <div class="col-6 col-md-3">
+        <div style="font-size:1.8rem;font-weight:800;color:var(--amber)">50+</div>
+        <div style="font-size:.8rem;opacity:.65">Menu items</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div style="font-size:1.8rem;font-weight:800;color:var(--amber)">12</div>
+        <div style="font-size:.8rem;opacity:.65">Bean origins</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div style="font-size:1.8rem;font-weight:800;color:var(--amber)">4.9★</div>
+        <div style="font-size:.8rem;opacity:.65">Customer rating</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div style="font-size:1.8rem;font-weight:800;color:var(--amber)">100%</div>
+        <div style="font-size:.8rem;opacity:.65">Ethical sourcing</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED COFFEES -->
+<section class="section-pad bg-cream" id="featured">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-eyebrow">Most loved</span>
+      <h2>Our Famous Coffees</h2>
+      <p class="text-muted">The ones our customers keep coming back for</p>
+    </div>
+    <div class="row g-4" id="featuredGrid"></div>
+  </div>
+</section>
+
+<!-- FULL MENU -->
+<section class="section-pad" id="menu">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-eyebrow">Full menu</span>
+      <h2>Every Cup, Every Mood</h2>
+      <p class="text-muted">All drinks available hot, iced, or blended</p>
+    </div>
+    <div class="menu-filters d-flex gap-2 flex-wrap justify-content-center mb-4">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="espresso">Espresso Based</button>
+      <button class="filter-btn" data-filter="milk">Milk Based</button>
+      <button class="filter-btn" data-filter="cold">Cold Drinks</button>
+      <button class="filter-btn" data-filter="special">Specials</button>
+    </div>
+    <div class="row g-4" id="menuGrid"></div>
+  </div>
+</section>
+
+<!-- CUSTOMIZER -->
+<section class="section-pad bg-dark-roast" id="customize">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow">Your way</span>
+      <h2 class="text-white">Build Your Perfect Cup</h2>
+      <p class="text-white opacity-50">Every choice, every preference — made exactly how you like it</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+      <div class="col-lg-7">
+        <div class="customizer-card">
+          <div class="custom-step">
+            <div class="step-label"><span class="step-num">1</span> Choose your base</div>
+            <div class="pills-group" id="base-options">
+              <button class="pill-btn active" data-val="Espresso" data-price="3.50">Espresso</button>
+              <button class="pill-btn" data-val="Americano" data-price="3.80">Americano</button>
+              <button class="pill-btn" data-val="Latte" data-price="4.50">Latte</button>
+              <button class="pill-btn" data-val="Cappuccino" data-price="4.50">Cappuccino</button>
+              <button class="pill-btn" data-val="Cold Brew" data-price="5.20">Cold Brew</button>
+              <button class="pill-btn" data-val="Flat White" data-price="4.80">Flat White</button>
+              <button class="pill-btn" data-val="Pour Over" data-price="5.00">Pour Over</button>
+              <button class="pill-btn" data-val="Mocha" data-price="5.50">Mocha</button>
+            </div>
+          </div>
+          <div class="custom-step">
+            <div class="step-label"><span class="step-num">2</span> Pick your size</div>
+            <div class="pills-group" id="size-options">
+              <button class="pill-btn size-pill" data-val="Small" data-price="-0.50"><span class="size-icon">S</span><br><small>8 oz · -$0.50</small></button>
+              <button class="pill-btn size-pill active" data-val="Medium" data-price="0"><span class="size-icon">M</span><br><small>12 oz · base</small></button>
+              <button class="pill-btn size-pill" data-val="Large" data-price="0.70"><span class="size-icon">L</span><br><small>16 oz · +$0.70</small></button>
+            </div>
+          </div>
+          <div class="custom-step">
+            <div class="step-label"><span class="step-num">3</span> Select your milk</div>
+            <div class="pills-group" id="milk-options">
+              <button class="pill-btn active" data-val="Whole Milk">Whole</button>
+              <button class="pill-btn" data-val="Oat Milk">Oat</button>
+              <button class="pill-btn" data-val="Almond Milk">Almond</button>
+              <button class="pill-btn" data-val="Soy Milk">Soy</button>
+              <button class="pill-btn" data-val="Coconut Milk">Coconut</button>
+              <button class="pill-btn" data-val="No Milk">None</button>
+            </div>
+          </div>
+          <div class="custom-step">
+            <div class="step-label"><span class="step-num">4</span> Strength preference</div>
+            <div class="pills-group" id="strength-options">
+              <button class="pill-btn" data-val="Mild">Mild</button>
+              <button class="pill-btn active" data-val="Regular">Regular</button>
+              <button class="pill-btn" data-val="Strong">Strong</button>
+              <button class="pill-btn" data-val="Extra Shot" data-price="0.50">Extra shot +$0.50</button>
+            </div>
+          </div>
+          <div class="custom-step">
+            <div class="step-label"><span class="step-num">5</span> Temperature</div>
+            <div class="pills-group" id="temp-options">
+              <button class="pill-btn active" data-val="Hot">☕ Hot</button>
+              <button class="pill-btn" data-val="Iced">🧊 Iced</button>
+              <button class="pill-btn" data-val="Blended">🌪 Blended</button>
+            </div>
+          </div>
+          <div class="custom-step">
+            <div class="step-label"><span class="step-num">6</span> Flavour add-ons <small style="opacity:.6;font-weight:400;font-size:.75rem">(multi-select · +$0.40 each)</small></div>
+            <div class="pills-group" id="addon-options">
+              <button class="pill-btn addon-btn" data-val="Vanilla Syrup">Vanilla</button>
+              <button class="pill-btn addon-btn" data-val="Caramel">Caramel</button>
+              <button class="pill-btn addon-btn" data-val="Hazelnut">Hazelnut</button>
+              <button class="pill-btn addon-btn" data-val="Cinnamon">Cinnamon</button>
+              <button class="pill-btn addon-btn" data-val="Cocoa Dust">Cocoa</button>
+              <button class="pill-btn addon-btn" data-val="Brown Sugar">Brown Sugar</button>
+              <button class="pill-btn addon-btn" data-val="Lavender">Lavender</button>
+              <button class="pill-btn addon-btn" data-val="Pumpkin Spice">Pumpkin Spice</button>
+            </div>
+          </div>
+          <div class="custom-step mb-0">
+            <div class="step-label"><span class="step-num">7</span> Special instructions</div>
+            <textarea class="form-control custom-textarea" id="specialInstructions" rows="2" placeholder="e.g. extra hot, less sweet, no foam..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="summary-card" style="position:sticky;top:80px">
+          <h5 class="mb-3"><i class="bi bi-receipt me-2 text-amber"></i>Your Cup Summary</h5>
+          <div class="summary-cup-visual" id="cupVisual">☕</div>
+          <div id="summaryLines" class="summary-lines mb-3"></div>
+          <hr>
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="fw-semibold">Price</span>
+            <span class="summary-price" id="summaryPrice">$3.50</span>
+          </div>
+          <button class="btn btn-primary-brown w-100 py-3" id="addCustomBtn">
+            <i class="bi bi-bag-plus me-2"></i>Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COFFEE BEANS -->
+<section class="section-pad bg-cream" id="beans">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-eyebrow">Single-origin</span>
+      <h2>Coffee Beans</h2>
+      <p class="text-muted">Order whole bean or ground — shipped within 48 hours of roasting</p>
+    </div>
+    <div class="row g-4 mb-4">
+      <div class="col-12 text-center">
+        <div class="d-inline-flex gap-2 flex-wrap justify-content-center">
+          <button class="filter-btn active" data-bean-filter="all">All Origins</button>
+          <button class="filter-btn" data-bean-filter="light">Light Roast</button>
+          <button class="filter-btn" data-bean-filter="medium">Medium Roast</button>
+          <button class="filter-btn" data-bean-filter="dark">Dark Roast</button>
+        </div>
+      </div>
+    </div>
+    <div class="row g-4" id="beansGrid"></div>
+  </div>
+</section>
+
+<!-- BLENDS -->
+<section class="section-pad" id="blends">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-eyebrow">Signature</span>
+      <h2>Coffee Blends</h2>
+      <p class="text-muted">Crafted for distinct character and consistent excellence</p>
+    </div>
+    <div class="row g-4" id="blendsGrid"></div>
+  </div>
+</section>
+
+<!-- SUSTAINABILITY -->
+<section class="section-pad bg-dark-roast" id="sustainability">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow">Planet first</span>
+      <h2 class="text-white">Our Commitment to the Planet</h2>
+      <p class="text-white opacity-50">Every cup supports farmers, forests, and fair futures</p>
+    </div>
+    <div class="row g-4 mb-5">
+      <div class="col-sm-6 col-lg-3"><div class="sustain-card text-center"><div class="sustain-icon"><i class="bi bi-tree-fill"></i></div><h6>Direct Trade</h6><p>We pay farmers 30% above Fair Trade minimums — always.</p></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="sustain-card text-center"><div class="sustain-icon"><i class="bi bi-lightning-charge-fill"></i></div><h6>Carbon Neutral Roasting</h6><p>Our roastery runs on 100% renewable energy since 2021.</p></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="sustain-card text-center"><div class="sustain-icon"><i class="bi bi-recycle"></i></div><h6>Zero-waste Packaging</h6><p>All bags are home-compostable. No plastic, ever.</p></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="sustain-card text-center"><div class="sustain-icon"><i class="bi bi-droplet-fill"></i></div><h6>Water Stewardship</h6><p>We fund clean water projects in every origin country we buy from.</p></div></div>
+    </div>
+    <div class="impact-bar">
+      <div class="row text-center g-4">
+        <div class="col-6 col-md-3"><div class="impact-num">1,240</div><div class="impact-label">Farmers supported</div></div>
+        <div class="col-6 col-md-3"><div class="impact-num">98%</div><div class="impact-label">Compostable packaging</div></div>
+        <div class="col-6 col-md-3"><div class="impact-num">0 kg</div><div class="impact-label">Net carbon emissions</div></div>
+        <div class="col-6 col-md-3"><div class="impact-num">12</div><div class="impact-label">Origin countries</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section-pad bg-cream" id="reviews">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-eyebrow">Testimonials</span>
+      <h2>What Our Customers Say</h2>
+      <p class="text-muted">4.9 average across 2,400+ reviews</p>
+    </div>
+    <div class="row g-4" id="reviewsGrid"></div>
+    <div class="review-form-card mt-5">
+      <h5 class="mb-4"><i class="bi bi-star me-2 text-amber"></i>Leave a Review</h5>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-control" id="rName" placeholder="e.g. Sara M.">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Rating</label>
+          <div class="star-picker" id="starPicker">
+            <i class="bi bi-star" data-star="1"></i>
+            <i class="bi bi-star" data-star="2"></i>
+            <i class="bi bi-star" data-star="3"></i>
+            <i class="bi bi-star" data-star="4"></i>
+            <i class="bi bi-star" data-star="5"></i>
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Your Review</label>
+          <textarea class="form-control" id="rText" rows="3" placeholder="Tell us about your experience..."></textarea>
+        </div>
+        <div class="col-12">
+          <button class="btn btn-primary-brown px-5" id="submitReview">Submit Review</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section-pad" id="contact">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-eyebrow">Say hello</span>
+      <h2>Get in Touch</h2>
+    </div>
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <div class="contact-info-card">
+          <div class="contact-info-item"><i class="bi bi-geo-alt-fill text-amber fs-5"></i><div><div class="ci-label">Address</div><div class="ci-val">14 Roast Lane, Old Town, Lahore 54000</div></div></div>
+          <div class="contact-info-item"><i class="bi bi-clock-fill text-amber fs-5"></i><div><div class="ci-label">Hours</div><div class="ci-val">Mon–Fri 7am–9pm · Sat–Sun 8am–10pm</div></div></div>
+          <div class="contact-info-item"><i class="bi bi-telephone-fill text-amber fs-5"></i><div><div class="ci-label">Phone</div><div class="ci-val">+92 42 3571 0000</div></div></div>
+          <div class="contact-info-item"><i class="bi bi-envelope-fill text-amber fs-5"></i><div><div class="ci-label">Email</div><div class="ci-val">hello@brewnest.pk</div></div></div>
+          <div class="contact-info-item"><i class="bi bi-instagram text-amber fs-5"></i><div><div class="ci-label">Instagram</div><div class="ci-val">@brewnest.coffee</div></div></div>
+          <div class="map-placeholder mt-2">
+            <i class="bi bi-map fs-1 text-amber mb-2 d-block"></i>
+            <p class="text-muted mb-0 small">14 Roast Lane, Old Town, Lahore</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <!-- PHP processes this form via php/contact.php -->
+        <form id="contactForm">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Full Name *</label><input type="text" class="form-control" id="cName" required placeholder="Your name"></div>
+            <div class="col-md-6"><label class="form-label">Email *</label><input type="email" class="form-control" id="cEmail" required placeholder="you@example.com"></div>
+            <div class="col-12"><label class="form-label">Subject</label><input type="text" class="form-control" id="cSubject" placeholder="How can we help?"></div>
+            <div class="col-12"><label class="form-label">Message *</label><textarea class="form-control" id="cMessage" rows="5" required placeholder="Tell us anything..."></textarea></div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary-brown px-5 py-2"><i class="bi bi-send me-2"></i>Send Message</button>
+              <div id="contactMsg" class="mt-3" style="display:none"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="footer-brand"><i class="bi bi-cup-hot-fill me-2"></i>Brewnest</div>
+        <p class="footer-tagline">Craft coffee, your way. Single-origin beans, ethical sourcing, every cup made with love.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="footer-heading">Explore</div>
+        <ul class="footer-links">
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#beans">Coffee Beans</a></li>
+          <li><a href="#blends">Blends</a></li>
+          <li><a href="#customize">Customize</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="footer-heading">Company</div>
+        <ul class="footer-links">
+          <li><a href="#sustainability">Sustainability</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <div class="footer-heading">Stay Updated</div>
+        <p style="color:rgba(255,255,255,0.45);font-size:.85rem;margin-bottom:10px">Get weekly brewing tips and exclusive offers.</p>
+        <div class="input-group newsletter-group">
+          <input type="email" class="form-control" placeholder="your@email.com" id="newsletterEmail">
+          <button class="btn btn-primary-brown" id="newsletterBtn">Subscribe</button>
+        </div>
+        <div class="social-links mt-3">
+          <a href="#"><i class="bi bi-instagram"></i></a>
+          <a href="#"><i class="bi bi-facebook"></i></a>
+          <a href="#"><i class="bi bi-twitter-x"></i></a>
+          <a href="#"><i class="bi bi-tiktok"></i></a>
+        </div>
+      </div>
+    </div>
+    <hr class="footer-hr">
+    <div class="footer-bottom">
+      <span>© 2025 Brewnest. All rights reserved.</span>
+      <span>Made with <i class="bi bi-heart-fill text-amber"></i> &amp; great coffee</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="toastMsg" class="toast align-items-center text-white border-0">
+    <div class="d-flex">
+      <div class="toast-body" id="toastText">Added to cart!</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script>
+/* ===== DATA ===== */
+const coffees = [
+  {id:1, name:"Espresso", emoji:"☕", tag:"Classic", category:"espresso", desc:"Pure, concentrated, bold. The soul of every great coffee.", chars:["Bold","Intense","Short"], price:3.50, featured:true},
+  {id:2, name:"Flat White", emoji:"🥛", tag:"Favourite", category:"milk", desc:"Velvety microfoam over a double ristretto. Smooth and rich.", chars:["Smooth","Creamy","Balanced"], price:4.80, featured:true},
+  {id:3, name:"Cold Brew", emoji:"🧊", tag:"Trending", category:"cold", desc:"Steeped 18 hours for naturally sweet, low-acid refreshment.", chars:["Sweet","Low-acid","Refreshing"], price:5.20, featured:true},
+  {id:4, name:"Cortado", emoji:"🍶", tag:"Popular", category:"milk", desc:"Equal parts espresso and warm milk. Bold balance in every sip.", chars:["Balanced","Rich","Warm"], price:4.20, featured:true},
+  {id:5, name:"Matcha Latte", emoji:"🍵", tag:"New", category:"special", desc:"Ceremonial-grade matcha whisked with steamed oat milk.", chars:["Earthy","Floral","Calming"], price:5.50, featured:false},
+  {id:6, name:"Caramel Macchiato", emoji:"🍮", tag:"Sweet", category:"milk", desc:"Vanilla, steamed milk, espresso, caramel drizzle. Layered perfection.", chars:["Sweet","Caramel","Layered"], price:5.80, featured:true},
+  {id:7, name:"Pour Over", emoji:"⚗️", tag:"Specialty", category:"espresso", desc:"Slow-brewed to perfection, every note of the bean revealed.", chars:["Clean","Bright","Complex"], price:5.00, featured:false},
+  {id:8, name:"Mocha", emoji:"🍫", tag:"Indulgent", category:"special", desc:"Rich espresso meets dark chocolate and steamed milk. Pure indulgence.", chars:["Chocolatey","Rich","Indulgent"], price:5.50, featured:false},
+  {id:9, name:"Iced Americano", emoji:"🫗", tag:"Summer", category:"cold", desc:"Double espresso over ice, topped with cold water. Clean and refreshing.", chars:["Clean","Bold","Iced"], price:4.20, featured:false},
+  {id:10, name:"Honey Oat Latte", emoji:"🍯", tag:"New", category:"special", desc:"Espresso with oat milk and a hint of raw honey. Naturally sweet.", chars:["Honey","Oaty","Gentle"], price:5.80, featured:false},
+  {id:11, name:"Cappuccino", emoji:"🫧", tag:"Classic", category:"milk", desc:"Equal thirds espresso, steamed milk, and thick foam. Italian perfection.", chars:["Frothy","Bold","Classic"], price:4.50, featured:false},
+  {id:12, name:"Nitro Cold Brew", emoji:"🍺", tag:"Trending", category:"cold", desc:"Cold brew infused with nitrogen. Silky, creamy, zero calories.", chars:["Silky","Creamy","Smooth"], price:6.00, featured:false},
+];
+
+const beans = [
+  {name:"Yirgacheffe Natural", origin:"Ethiopia", flag:"🇪🇹", notes:"Stone fruit, blueberry jam, jasmine. A cup that feels like dessert.", profile:["Fruity","Floral","Juicy"], roast:25, roastType:"light", price:18, weight:"250g"},
+  {name:"Huila Washed", origin:"Colombia", flag:"🇨🇴", notes:"Bright citrus, brown sugar, silky body. Perfect for filter.", profile:["Citrus","Sweet","Silky"], roast:50, roastType:"medium", price:16, weight:"250g"},
+  {name:"Antigua Dark", origin:"Guatemala", flag:"🇬🇹", notes:"Dark chocolate, walnut, molasses. Full-bodied, perfect for espresso.", profile:["Chocolate","Nutty","Full body"], roast:82, roastType:"dark", price:15, weight:"250g"},
+  {name:"Kirinyaga AA", origin:"Kenya", flag:"🇰🇪", notes:"Blackcurrant, tomato, complex acidity. Intense and memorable.", profile:["Berry","Complex","Bright"], roast:45, roastType:"medium", price:20, weight:"250g"},
+  {name:"Sumatra Mandheling", origin:"Indonesia", flag:"🇮🇩", notes:"Earthy, cedar, dark fruit. Syrupy mouthfeel, low acidity.", profile:["Earthy","Cedar","Syrupy"], roast:88, roastType:"dark", price:14, weight:"250g"},
+  {name:"Cerrado Yellow Bourbon", origin:"Brazil", flag:"🇧🇷", notes:"Hazelnut, milk chocolate, mild sweetness. Crowd-pleaser.", profile:["Hazelnut","Chocolate","Mild"], roast:52, roastType:"medium", price:13, weight:"250g"},
+  {name:"Gesha Natural", origin:"Panama", flag:"🇵🇦", notes:"Bergamot, peach tea, honey. The most celebrated bean in the world.", profile:["Bergamot","Peach","Delicate"], roast:22, roastType:"light", price:28, weight:"250g"},
+  {name:"Sidama Washed", origin:"Ethiopia", flag:"🇪🇹", notes:"Lemon, green apple, clean finish. Exceptionally bright.", profile:["Lemon","Apple","Clean"], roast:30, roastType:"light", price:17, weight:"250g"},
+];
+
+const blends = [
+  {name:"Morning Ritual", ratio:"50% Ethiopia · 50% Colombia", bars:["#639922","#BA7517"], desc:"Bright and balanced — designed for a clean, energising start.", chars:["Bright","Citrus","Balanced"], price:17},
+  {name:"Dark Matter", ratio:"60% Guatemala · 40% Brazil", bars:["#633806","#854F0B"], desc:"Bold espresso blend with deep chocolate and walnut finish.", chars:["Bold","Chocolate","Intense"], price:16},
+  {name:"Golden Hour", ratio:"40% Kenya · 30% Ethiopia · 30% Colombia", bars:["#E24B4A","#639922","#BA7517"], desc:"Complex, fruity, endlessly interesting throughout the day.", chars:["Fruity","Complex","Layered"], price:19},
+  {name:"Silk Road", ratio:"50% Indonesia · 50% Brazil", bars:["#5F5E5A","#854F0B"], desc:"Smooth, earthy, low-acid. Made for milk-based drinks.", chars:["Smooth","Earthy","Low-acid"], price:15},
+  {name:"Weekend Blend", ratio:"33% Colombia · 33% Kenya · 34% Panama", bars:["#BA7517","#E24B4A","#178AAE"], desc:"For lazy mornings. Bright, clean, a little indulgent.", chars:["Bright","Clean","Delicate"], price:22},
+  {name:"Espresso Classico", ratio:"70% Brazil · 30% Guatemala", bars:["#854F0B","#633806"], desc:"The everyday espresso. Consistent, reliable, deeply satisfying.", chars:["Caramel","Nutty","Reliable"], price:14},
+];
+
+const reviews = [
+  {stars:5, text:"The Yirgacheffe beans changed my morning completely. Never going back to supermarket coffee.", name:"Sara M.", city:"Lahore"},
+  {stars:5, text:"Ordered the cold brew every day this summer. Perfectly smooth and never bitter.", name:"Ahmed K.", city:"Karachi"},
+  {stars:5, text:"I customized my flat white exactly how I like it — oat milk, extra shot. Flawless.", name:"Hira J.", city:"Islamabad"},
+  {stars:4, text:"The Dark Matter blend is outstanding for my moka pot. Full flavour, great price.", name:"Usman R.", city:"Rawalpindi"},
+  {stars:5, text:"Love that they're carbon neutral. The coffee is incredible AND I feel good buying it.", name:"Nadia T.", city:"Lahore"},
+  {stars:5, text:"Fastest shipping I've experienced. Beans arrived within 2 days, super fresh.", name:"Bilal A.", city:"Faisalabad"},
+];
+
+/* ===== STATE ===== */
+let cart = [];
+let customState = {
+  base:"Espresso", basePrice:3.50,
+  size:"Medium", sizeAdj:0,
+  milk:"Whole Milk",
+  strength:"Regular", strengthAdj:0,
+  temp:"Hot",
+  addons:[], addonTotal:0
+};
+let selectedStars = 0;
+
+/* ===== CART ===== */
+function openCart(){$('#cartSidebar,#cartOverlay').addClass('open')}
+function closeCartFn(){$('#cartSidebar,#cartOverlay').removeClass('open')}
+
+function addToCart(name, price, detail){
+  cart.push({name, price, detail});
+  updateCartUI();
+  showToast(name+' added to cart!');
+}
+
+function removeFromCart(i){
+  cart.splice(i,1);
+  updateCartUI();
+}
+
+function updateCartUI(){
+  $('#cartCount').text(cart.length);
+  $('#cartItems').empty();
+  if(cart.length===0){
+    $('#cartEmpty').show();
+    $('#cartFooter').hide();
+    return;
+  }
+  $('#cartEmpty').hide();
+  $('#cartFooter').show();
+  let total=0;
+  $.each(cart,(i,item)=>{
+    total+=item.price;
+    $('#cartItems').append(`
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <div class="item-name">${item.name}</div>
+          <div class="item-detail">${item.detail}</div>
+        </div>
+        <div class="cart-item-right">
+          <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+          <button class="btn-remove" onclick="removeFromCart(${i})"><i class="bi bi-trash3"></i></button>
+        </div>
+      </div>`);
+  });
+  $('#cartTotal').text('$'+total.toFixed(2));
+}
+
+function checkout(){
+  if(cart.length===0) return;
+  const total=cart.reduce((s,i)=>s+i.price,0);
+  showToast('Order placed! Total: $'+total.toFixed(2),'success');
+  cart=[];
+  updateCartUI();
+  closeCartFn();
+  /* PHP integration: POST cart to php/order.php via AJAX */
+}
+
+/* ===== TOAST ===== */
+function showToast(msg, type=''){
+  const t=$('#toastMsg');
+  t.removeClass('toast-success');
+  if(type==='success') t.addClass('toast-success');
+  $('#toastText').text(msg);
+  const bsToast=new bootstrap.Toast(t[0],{delay:2800});
+  bsToast.show();
+}
+
+/* ===== RENDER COFFEES ===== */
+function coffeeCard(c){
+  const chars=c.chars.map(ch=>`<span class="char-pill">${ch}</span>`).join('');
+  return `
+    <div class="col-sm-6 col-lg-4 menu-item" data-cat="${c.category}">
+      <div class="coffee-card">
+        <div class="coffee-card-img">${c.emoji}</div>
+        <div class="coffee-card-body">
+          <span class="coffee-tag">${c.tag}</span>
+          <div class="coffee-card-title">${c.name}</div>
+          <div class="char-pills">${chars}</div>
+          <div class="coffee-card-desc">${c.desc}</div>
+          <div class="coffee-card-footer">
+            <span class="coffee-price">$${c.price.toFixed(2)}</span>
+            <button class="btn-add-sm" onclick="addToCart('${c.name}',${c.price},'Signature drink')">
+              <i class="bi bi-plus"></i> Add
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderFeatured(){
+  const featured=coffees.filter(c=>c.featured).slice(0,6);
+  $('#featuredGrid').html(featured.map(coffeeCard).join(''));
+}
+
+function renderMenu(){
+  $('#menuGrid').html(coffees.map(coffeeCard).join(''));
+}
+
+/* ===== MENU FILTER (jQuery) ===== */
+$(document).on('click','.filter-btn[data-filter]',function(){
+  $('.filter-btn[data-filter]').removeClass('active');
+  $(this).addClass('active');
+  const f=$(this).data('filter');
+  if(f==='all') $('.menu-item').fadeIn(200);
+  else{
+    $('.menu-item').hide();
+    $(`.menu-item[data-cat="${f}"]`).fadeIn(200);
+  }
+});
+
+/* ===== RENDER BEANS ===== */
+function renderBeans(filter='all'){
+  const list=filter==='all'?beans:beans.filter(b=>b.roastType===filter);
+  $('#beansGrid').html(list.map(b=>`
+    <div class="col-sm-6 col-lg-3">
+      <div class="bean-card">
+        <div class="bean-origin">${b.flag} ${b.origin}</div>
+        <div class="bean-name">${b.name}</div>
+        <div class="bean-notes">${b.notes}</div>
+        <div class="bean-profile">${b.profile.map(p=>`<span class="profile-tag">${p}</span>`).join('')}</div>
+        <div class="roast-label">Roast level</div>
+        <div class="roast-bar"><div class="roast-fill" style="width:${b.roast}%"></div></div>
+        <div class="bean-footer">
+          <span class="bean-price">$${b.price}/${b.weight}</span>
+          <button class="btn-add-sm" onclick="addToCart('${b.name} beans',${b.price},'${b.weight} whole bean, ${b.origin}')">
+            <i class="bi bi-plus"></i> Add
+          </button>
+        </div>
+      </div>
+    </div>`).join(''));
+}
+
+$(document).on('click','[data-bean-filter]',function(){
+  $('[data-bean-filter]').removeClass('active');
+  $(this).addClass('active');
+  renderBeans($(this).data('bean-filter'));
+});
+
+/* ===== RENDER BLENDS ===== */
+function renderBlends(){
+  $('#blendsGrid').html(blends.map(bl=>{
+    const bars=bl.bars.map(c=>`<div style="flex:1;background:${c};border-radius:4px"></div>`).join('');
+    const chars=bl.chars.map(c=>`<span class="blend-char">${c}</span>`).join('');
+    return `
+      <div class="col-sm-6 col-lg-4">
+        <div class="blend-card">
+          <div class="blend-name">${bl.name}</div>
+          <div class="blend-ratio">${bl.ratio}</div>
+          <div class="blend-bars">${bars}</div>
+          <div class="blend-desc">${bl.desc}</div>
+          <div class="blend-chars">${chars}</div>
+          <div class="bean-footer">
+            <span class="bean-price">$${bl.price}/250g</span>
+            <button class="btn-add-sm" onclick="addToCart('${bl.name} blend',${bl.price},'250g signature blend')">
+              <i class="bi bi-plus"></i> Add
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }).join(''));
+}
+
+/* ===== RENDER REVIEWS ===== */
+function renderReviews(list){
+  $('#reviewsGrid').html(list.map(r=>{
+    const stars='★'.repeat(r.stars)+'☆'.repeat(5-r.stars);
+    const init=r.name.split(' ').map(n=>n[0]).join('').toUpperCase();
+    return `
+      <div class="col-sm-6 col-lg-4">
+        <div class="review-card">
+          <div class="review-stars">${stars}</div>
+          <div class="review-text">"${r.text}"</div>
+          <div class="d-flex align-items-center gap-2 mt-auto">
+            <div class="reviewer-avatar">${init}</div>
+            <div><div class="reviewer-name">${r.name}</div><div style="font-size:.75rem;color:#999">${r.city}</div></div>
+          </div>
+        </div>
+      </div>`;
+  }).join(''));
+}
+
+/* ===== STAR PICKER ===== */
+$(document).on('mouseenter','#starPicker i',function(){
+  const s=$(this).data('star');
+  $('#starPicker i').each(function(){
+    $(this).toggleClass('bi-star-fill filled',$(this).data('star')<=s).toggleClass('bi-star',$(this).data('star')>s);
+  });
+}).on('mouseleave','#starPicker',function(){
+  $('#starPicker i').each(function(){
+    $(this).toggleClass('bi-star-fill filled',$(this).data('star')<=selectedStars).toggleClass('bi-star',$(this).data('star')>selectedStars);
+  });
+}).on('click','#starPicker i',function(){
+  selectedStars=$(this).data('star');
+});
+
+$('#submitReview').on('click',function(){
+  const name=$('#rName').val().trim();
+  const text=$('#rText').val().trim();
+  if(!name||!text||!selectedStars){showToast('Please fill in all fields and pick a rating.');return;}
+  reviews.unshift({stars:selectedStars,text,name,city:'Customer'});
+  renderReviews(reviews);
+  $('#rName').val('');$('#rText').val('');selectedStars=0;
+  $('#starPicker i').removeClass('bi-star-fill filled').addClass('bi-star');
+  showToast('Review submitted! Thank you.','success');
+  /* PHP: POST review to php/review.php */
+});
+
+/* ===== CUSTOMIZER ===== */
+function calcCustomPrice(){
+  return customState.basePrice + customState.sizeAdj + customState.strengthAdj + (customState.addons.length*0.40);
+}
+
+function getEmoji(){
+  if(customState.temp==='Iced') return '🧊☕';
+  if(customState.temp==='Blended') return '🌪️☕';
+  return '☕';
+}
+
+function updateSummary(){
+  const p=calcCustomPrice();
+  $('#summaryPrice').text('$'+p.toFixed(2));
+  $('#cupVisual').text(getEmoji());
+  const lines=[
+    {label:'Base',val:customState.base},
+    {label:'Size',val:customState.size},
+    {label:'Milk',val:customState.milk},
+    {label:'Strength',val:customState.strength},
+    {label:'Temp',val:customState.temp},
+  ];
+  if(customState.addons.length) lines.push({label:'Add-ons',val:customState.addons.join(', ')});
+  $('#summaryLines').html(lines.map(l=>`<div class="summary-line"><span style="color:#999">${l.label}</span><span>${l.val}</span></div>`).join(''));
+}
+
+/* Single-select pill groups */
+function setupPillGroup(groupId, stateKey, adjKey){
+  $(`#${groupId}`).on('click','.pill-btn',function(){
+    $(`#${groupId} .pill-btn`).removeClass('active');
+    $(this).addClass('active');
+    customState[stateKey]=$(this).data('val');
+    if(adjKey) customState[adjKey]=parseFloat($(this).data('price')||0);
+    updateSummary();
+  });
+}
+setupPillGroup('base-options','base','basePrice');
+setupPillGroup('size-options','size','sizeAdj');
+setupPillGroup('milk-options','milk',null);
+setupPillGroup('strength-options','strength','strengthAdj');
+setupPillGroup('temp-options','temp',null);
+
+/* Multi-select addons */
+$('#addon-options').on('click','.addon-btn',function(){
+  $(this).toggleClass('active');
+  const v=$(this).data('val');
+  const idx=customState.addons.indexOf(v);
+  idx>-1?customState.addons.splice(idx,1):customState.addons.push(v);
+  updateSummary();
+});
+
+$('#addCustomBtn').on('click',function(){
+  const p=calcCustomPrice();
+  const detail=`${customState.size} · ${customState.milk} · ${customState.strength} · ${customState.temp}${customState.addons.length?' · '+customState.addons.join(', '):''}`;
+  addToCart('Custom '+customState.base, p, detail);
+  $(this).html('<i class="bi bi-check-circle me-2"></i>Added!');
+  setTimeout(()=>$(this).html('<i class="bi bi-bag-plus me-2"></i>Add to Cart'),1800);
+});
+
+/* ===== CONTACT FORM ===== */
+$('#contactForm').on('submit',function(e){
+  e.preventDefault();
+  const name=$('#cName').val().trim();
+  const email=$('#cEmail').val().trim();
+  const msg=$('#cMessage').val().trim();
+  if(!name||!email||!msg){showToast('Please fill in all required fields.');return;}
+  /* PHP: $.ajax({url:'php/contact.php', method:'POST', data:{name,email,msg}, success:...}) */
+  $('#contactMsg').show().html('<div class="alert alert-success py-2 mb-0"><i class="bi bi-check-circle me-2"></i>Message sent! We\'ll reply within 24 hours.</div>');
+  this.reset();
+  setTimeout(()=>$('#contactMsg').fadeOut(),4000);
+});
+
+/* ===== NEWSLETTER ===== */
+$('#newsletterBtn').on('click',function(){
+  const e=$('#newsletterEmail').val().trim();
+  if(!e||!e.includes('@')){showToast('Please enter a valid email.');return;}
+  /* PHP: POST to php/newsletter.php */
+  showToast('Subscribed! Welcome to Brewnest.','success');
+  $('#newsletterEmail').val('');
+});
+
+/* ===== SMOOTH SCROLL + NAV HIGHLIGHT ===== */
+$(document).on('click','a[href^="#"]',function(e){
+  e.preventDefault();
+  const target=$($(this).attr('href'));
+  if(target.length) $('html,body').animate({scrollTop:target.offset().top-70},500);
+});
+
+$(window).on('scroll',function(){
+  const pos=$(this).scrollTop()+100;
+  $('section[id]').each(function(){
+    if(pos>=$(this).offset().top && pos<$(this).offset().top+$(this).outerHeight()){
+      $('#mainNav .nav-link').removeClass('active');
+      $(`#mainNav .nav-link[href="#${$(this).attr('id')}"]`).addClass('active');
+    }
+  });
+});
+
+/* ===== CART TOGGLE ===== */
+$('#cartToggle').on('click',openCart);
+$('#closeCart,#cartOverlay').on('click',closeCartFn);
+
+/* ===== INIT ===== */
+$(function(){
+  renderFeatured();
+  renderMenu();
+  renderBeans();
+  renderBlends();
+  renderReviews(reviews);
+  updateSummary();
+});
+</script>
+
+<!-- =====================================================
+  PHP INTEGRATION GUIDE
+  =====================================================
+  Create these PHP files for backend functionality:
+
+  php/contact.php     — Handle contact form submissions
+    $_POST: name, email, subject, message
+    → Validate, sanitize, store in DB or send email via PHPMailer
+
+  php/order.php       — Process cart/orders
+    $_POST: JSON cart array
+    → Store in orders table, return order ID
+
+  php/review.php      — Save customer reviews
+    $_POST: name, city, stars, text
+    → Insert into reviews table, return success
+
+  php/newsletter.php  — Email subscriptions
+    $_POST: email
+    → Add to subscribers table
+
+  DB Schema (MySQL):
+  CREATE TABLE orders (id INT AUTO_INCREMENT PRIMARY KEY, items JSON, total DECIMAL(8,2), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+  CREATE TABLE reviews (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100), city VARCHAR(100), stars TINYINT, review TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+  CREATE TABLE contacts (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100), email VARCHAR(150), subject VARCHAR(200), message TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+  CREATE TABLE newsletter (id INT AUTO_INCREMENT PRIMARY KEY, email VARCHAR(150) UNIQUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+====================================================== -->
+</html>
